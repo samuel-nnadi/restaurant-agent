@@ -1,30 +1,47 @@
-# restaurant-agent
+# Sam's Chop Bar Akwaba Concierge (Restaurant Agent)
 
-Welcome to your new [Mastra](https://mastra.ai/) project! We're excited to see what you'll build.
+Welcome to the **Akwaba Concierge** project! This is an AI-powered digital assistant built for Sam's Chop Bar. The agent is designed to guide customers from hunger to a confirmed order with the hospitality of a local host.
+
+Built on the [Mastra](https://mastra.ai/) framework and utilizing Google's `gemma-4-31b-it` model, this agent handles menu navigation, order customization, pricing calculations, and logistics planning (e.g., location landmarks and MoMo payments).
+
+## Features
+
+- **Menu Navigation:** Explains staples like Waakye, Fufu, Banku, and Jollof, along with their specific accompaniments.
+- **Order Customization:** Tailors orders based on protein, soup, and side choices.
+- **Logistics & Payment:** Coordinates delivery locations using local landmarks and confirms payment methods like Mobile Money (MoMo).
+- **Mastra Framework:** Built using modern TypeScript practices, leveraging Mastra's tools, agents, workflows, and memory modules.
 
 ## Getting Started
 
-Start the development server:
+1. **Install dependencies:**
+   Ensure you have Node.js `>=22.13.0` installed.
+   ```shell
+   npm install
+   ```
 
+2. **Environment Variables:**
+   Copy the `.env.example` file to `.env` and configure your necessary API keys (e.g., model provider keys).
+   ```shell
+   cp .env.example .env
+   ```
+
+3. **Start the development server:**
+   ```shell
+   npm run dev
+   ```
+
+Open [http://localhost:4111](http://localhost:4111) in your browser to access Mastra Studio. It provides an interactive UI for building and testing your agents, along with a REST API that exposes your Mastra application as a local service.
+
+## Project Structure
+
+- `src/mastra/agents/sales-agent.ts`: The core "Akwaba Concierge" agent logic and instructions.
+- `src/mastra/tools/`: Custom tools used by the agent (e.g., menu checking, order finalization).
+
+## Deployment
+
+To build a production-ready server, run:
 ```shell
-npm run dev
+npm run build
 ```
 
-Open [http://localhost:4111](http://localhost:4111) in your browser to access [Mastra Studio](https://mastra.ai/docs/studio/overview). It provides an interactive UI for building and testing your agents, along with a REST API that exposes your Mastra application as a local service. This lets you start building without worrying about integration right away.
-
-You can start editing files inside the `src/mastra` directory. The development server will automatically reload whenever you make changes.
-
-## Learn more
-
-To learn more about Mastra, visit our [documentation](https://mastra.ai/docs/). Your bootstrapped project includes example code for [agents](https://mastra.ai/docs/agents/overview), [tools](https://mastra.ai/docs/agents/using-tools), [workflows](https://mastra.ai/docs/workflows/overview), [scorers](https://mastra.ai/docs/evals/overview), and [observability](https://mastra.ai/docs/observability/overview).
-
-If you're new to AI agents, check out our [course](https://mastra.ai/learn) and [YouTube videos](https://youtube.com/@mastra-ai). You can also join our [Discord](https://discord.gg/BTYqqHKUrf) community to get help and share your projects.
-
-## Deploy to the Mastra platform
-
-The [Mastra platform](https://projects.mastra.ai) provides two products for deploying and managing AI applications built with the Mastra framework:
-
-- **Studio**: A hosted visual environment for testing agents, running workflows, and inspecting traces
-- **Server**: A production deployment target that runs your Mastra application as an API server
-
-Learn more in the [Mastra platform documentation](https://mastra.ai/docs/mastra-platform/overview).
+Learn more in the [Mastra platform documentation](https://mastra.ai/docs/).
