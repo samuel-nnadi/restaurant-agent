@@ -1,78 +1,63 @@
 import { createTool } from '@mastra/core/tools';
 import { z } from 'zod';
+import { findOrder } from '../orders';
+
+const unavailable = {
+  success: false,
+  message: 'Online payment is unavailable right now. Offer cash on delivery instead.',
+};
 
 export const paymentTool = createTool({
   id: 'initialize-payment',
-  description: 'Initialize a Paystack transaction to get a payment link for the customer',
+  description: 'Create a Paystack payment link for an order that has already been placed',
   inputSchema: z.object({
-    email: z.string().email().describe('The email address of the customer'),
-    amount: z.number().describe('The total order amount in Cedis'),
+    orderId: z.string().describe('The order ID returned by place-order'),
+    email: z.email().describe('The email address of the customer'),
   }),
   outputSchema: z.object({
     success: z.boolean(),
-    authorization_url: z.string().optional().describe('The URL to give to the user to complete payment'),
+    authorizationUrl: z.string().optional().describe('The link the customer opens to pay'),
     reference: z.string().optional().describe('The transaction reference'),
-    message: z.string().describe('Message about the payment initialization status'),
+    message: z.string(),
   }),
-  execute: async ({ context }) => {
-    const { email, amount } = context;
-    
-    // Paystack expects amount in pesewas (smallest currency unit), so multiply by 100
-    const amountInPesewas = amount * 100;
-    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+  execute: async ({ orderId, email }) => {
+    const order = findOrder(orderId);
+    if (!order) return { success: false, message: 'Order not found. Place the order first.' };
 
-    if (!secretKey || secretKey.trim() === '' || secretKey === 'your_paystack_secret_key_here') {
-      console.error('Paystack Configuration Error: PAYSTACK_SECRET_KEY is missing or invalid in environment variables.');
-      return {
-        success: false,
-        message: 'The restaurant\'s payment system is currently misconfigured (Missing API Key). Please inform the customer that online payments are temporarily unavailable and offer Cash on Delivery or manual MoMo instead.',
-      };
+    const secretKey = process.env.PAYSTACK_SECRET_KEY;
+    if (!secretKey) {
+      console.error('PAYSTACK_SECRET_KEY is not set.');
+      return unavailable;
     }
 
     try {
       const response = await fetch('https://api.paystack.co/transaction/initialize', {
         method: 'POST',
-        headers: {
-          Authorization: `Bearer ${secretKey}`,
-          'Content-Type': 'application/json',
-        },
+        headers: { Authorization: `Bearer ${secretKey}`, 'Content-Type': 'application/json' },
         body: JSON.stringify({
           email,
-          amount: amountInPesewas,
-          // You could also add other metadata here if needed
+          amount: Math.round(order.total * 100), // Paystack takes pesewas, not cedis
+          currency: 'GHS',
+          metadata: { orderId },
         }),
+        signal: AbortSignal.timeout(10_000),
       });
+      const body = await response.json();
 
-      const data = await response.json();
-
-      if (!response.ok || !data.status) {
-        console.error('Paystack Error:', { status: response.status, data });
-        
-        if (response.status === 401 || response.status === 403) {
-           return {
-             success: false,
-             message: 'The restaurant\'s payment system is currently misconfigured (Invalid API Key). Please inform the customer that online payments are temporarily unavailable and offer Cash on Delivery or manual MoMo instead.',
-           };
-        }
-
-        return {
-          success: false,
-          message: data?.message || 'Failed to initialize payment due to an unknown gateway error.',
-        };
+      if (!response.ok || !body.status) {
+        console.error('Paystack refused the payment:', response.status, body.message);
+        return unavailable;
       }
 
       return {
         success: true,
-        authorization_url: data.data.authorization_url,
-        reference: data.data.reference,
-        message: 'Payment link generated successfully. Ask the user to click the link to pay.',
+        authorizationUrl: body.data.authorization_url,
+        reference: body.data.reference,
+        message: 'Payment link created. Ask the customer to open it to pay.',
       };
     } catch (error) {
-      console.error('Paystack Exception:', error);
-      return {
-        success: false,
-        message: 'An error occurred while communicating with the payment gateway.',
-      };
+      console.error('Could not reach Paystack:', error);
+      return unavailable;
     }
   },
 });

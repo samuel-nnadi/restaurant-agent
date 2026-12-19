@@ -1,47 +1,47 @@
-# Sam's Chop Bar Akwaba Concierge (Restaurant Agent)
+# Akwaba Concierge
 
-Welcome to the **Akwaba Concierge** project! This is an AI-powered digital assistant built for Sam's Chop Bar. The agent is designed to guide customers from hunger to a confirmed order with the hospitality of a local host.
+A prototype AI assistant for a restaurant, Sam's Chop Bar. It chats with a customer, guides them through the menu, places the order and creates a payment link.
 
-Built on the [Mastra](https://mastra.ai/) framework and utilizing Google's `gemma-4-31b-it` model, this agent handles menu navigation, order customization, pricing calculations, and logistics planning (e.g., location landmarks and MoMo payments).
+Built with [Mastra](https://mastra.ai/), TypeScript and Google's `gemini-3.5-flash-lite` model.
 
-## Features
+## How it works
 
-- **Menu Navigation:** Explains staples like Waakye, Fufu, Banku, and Jollof, along with their specific accompaniments.
-- **Order Customization:** Tailors orders based on protein, soup, and side choices.
-- **Logistics & Payment:** Coordinates delivery locations using local landmarks and confirms payment methods like Mobile Money (MoMo).
-- **Mastra Framework:** Built using modern TypeScript practices, leveraging Mastra's tools, agents, workflows, and memory modules.
+The assistant has three tools:
 
-## Getting Started
+| Tool | What it does |
+| --- | --- |
+| `menuTool` | Returns the dishes and their prices. |
+| `orderTool` | Places the order and works out the total. |
+| `paymentTool` | Creates a Paystack payment link for an order that was placed. |
 
-1. **Install dependencies:**
-   Ensure you have Node.js `>=22.13.0` installed.
-   ```shell
-   npm install
-   ```
+**The AI never sets a price.** The order total is calculated in code from the menu, and the payment tool takes an order ID instead of an amount. A customer cannot talk the assistant into a lower price.
 
-2. **Environment Variables:**
-   Copy the `.env.example` file to `.env` and configure your necessary API keys (e.g., model provider keys).
-   ```shell
-   cp .env.example .env
-   ```
+If online payment is not set up or Paystack does not respond, the assistant offers cash on delivery.
 
-3. **Start the development server:**
-   ```shell
-   npm run dev
-   ```
+## Run it
 
-Open [http://localhost:4111](http://localhost:4111) in your browser to access Mastra Studio. It provides an interactive UI for building and testing your agents, along with a REST API that exposes your Mastra application as a local service.
+You need Node.js 22.13 or later and a [Gemini API key](https://aistudio.google.com/apikey).
 
-## Project Structure
-
-- `src/mastra/agents/sales-agent.ts`: The core "Akwaba Concierge" agent logic and instructions.
-- `src/mastra/tools/`: Custom tools used by the agent (e.g., menu checking, order finalization).
-
-## Deployment
-
-To build a production-ready server, run:
 ```shell
+npm ci
+cp .env.example .env   # add your Gemini key; a Paystack test key is optional
+npm run dev
+```
+
+Open [http://localhost:4111](http://localhost:4111) to chat with the assistant in Mastra Studio.
+
+## Check it
+
+```shell
+npm run typecheck
+npm test
 npm run build
 ```
 
-Learn more in the [Mastra platform documentation](https://mastra.ai/docs/).
+The tests cover the tools without calling Gemini or Paystack. They do not test how the AI model replies.
+
+## Limits
+
+- The menu is a short sample list in `src/mastra/menu.ts`.
+- Orders are kept in memory, so they are lost when the server restarts.
+- It creates payment links but does not check whether a payment was completed.
